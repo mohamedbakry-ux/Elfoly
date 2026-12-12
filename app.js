@@ -2,7 +2,7 @@
    عطارة الفولي — البيانات والمنطق وإدارة الحالة السحابية
    ========================================================= */
 
-const SUPABASE_URL = 'https://irzixqaadyobsuzvoxsh.supabase.co';
+const SUPABASE_URL = 'https://irzixqaadyobsuzovxsh.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlyeml4cWFhZHlvYnN1em92eHNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODM3ODgsImV4cCI6MjExMjY1OTc4OH0.SBV4P5uTSVUqg4gaXWvKlCVSbo5Wx4AnN3VtD8P-V0s';
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
