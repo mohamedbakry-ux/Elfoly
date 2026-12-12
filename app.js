@@ -114,9 +114,9 @@ const DB = {
     S = clone(cfg); return true;
   },
   async createOrder(orderObj) {
-    const { data, error } = await sb.from('orders').insert([orderObj]).select().single();
+    const { error } = await sb.from('orders').insert([orderObj]);
     if (error) throw error;
-    return data;
+    return orderObj;
   },
   async isAdmin() {
     const { data } = await sb.auth.getSession();
@@ -376,20 +376,21 @@ function openCheckout() {
     try {
       const saved = await DB.createOrder(orderObj);
       const lines = C.map(x => `• ${x.n} (${x.label}) × ${x.qty} = ${x.total} ج.م`).join('\n');
-      const waMsg = encodeURIComponent(`طلب جديد #${saved.no || ''} من ${S.name}\nالاسم: ${orderObj.customer_name}\nالموبايل: ${orderObj.phone}\nالعنوان: ${area} - ${orderObj.address}\n\nالأصناف:\n${lines}\n\nالإجمالي شامل التوصيل: ${orderObj.total} ج.م`);
+      const waMsg = encodeURIComponent(`طلب جديد من ${S.name}\nالاسم: ${orderObj.customer_name}\nالموبايل: ${orderObj.phone}\nالعنوان: ${area} - ${orderObj.address}\n\nالأصناف:\n${lines}\n\nالإجمالي شامل التوصيل: ${orderObj.total} ج.م`);
       C = [];
       saveCart();
       $('#md').innerHTML = `
         <div class="text-center py-6 space-y-4">
           <div class="text-5xl">✅</div>
           <h3 class="f-amiri text-2xl font-bold text-[#1B4332]">تم استلام طلبك بنجاح!</h3>
-          <p class="text-stone-600">رقم الطلب: <b>#${saved.no || ''}</b> — سنتواصل معك قريباً لتأكيد التوصيل.</p>
+          <p class="text-stone-600">سنتواصل معك قريباً لتأكيد التوصيل.</p>
           <a href="https://wa.me/${esc(S.wa)}?text=${waMsg}" target="_blank" class="btn inline-flex justify-center">📲 إرسال نسخة على واتساب المحل</a>
           <div><button data-a="close-modal" class="text-sm underline text-stone-500 mt-2">العودة للمتجر</button></div>
         </div>
       `;
     } catch (err) {
-      toast('حدث خطأ أثناء إرسال الطلب، حاول مرة أخرى');
+      console.error('Order Error:', err);
+      toast('خطأ: ' + (err.message || 'حدث خطأ أثناء إرسال الطلب'));
     }
   };
 }
