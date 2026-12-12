@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>عطارة الفولي</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- الشريط العلوي: أرقام التليفون والواتساب ومواعيد العمل -->
+<div class="em text-sm">
+  <div class="max-w-6xl mx-auto px-3 py-2 flex flex-wrap gap-x-5 gap-y-1 justify-between items-center" id="top"></div>
+</div>
+
+<!-- الهيدر الرئيسي -->
+<header class="bg-white border-b-4" style="border-color:var(--gold)">
+  <div class="max-w-6xl mx-auto px-3 py-4 flex flex-wrap items-center gap-4">
+    <div class="flex-1 min-w-[240px] text-center md:text-right">
+      <div class="gd text-xs tracking-widest">✦ منذ ١٩٤٨ ✦</div>
+      <h1 id="nm" class="f-amiri text-3xl md:text-4xl font-bold" style="color:var(--em)"></h1>
+      <p id="sl" class="f-amiri text-lg gd"></p>
+    </div>
+    <div class="flex-1 min-w-[220px]">
+      <input id="q" class="inp" placeholder="🔍 ابحث عن صنف... (كمون، عدس، زيت)">
+    </div>
+    <button data-a="cart" class="btn">🛒 السلة <span id="cc" class="bg-white rounded-full px-2 mr-1">0</span></button>
+  </div>
+  <nav class="max-w-6xl mx-auto px-3 flex overflow-x-auto" id="nav"></nav>
+</header>
+
+<main class="max-w-6xl mx-auto px-3 pb-24" id="view"></main>
+
+<footer class="em text-center py-5 f-amiri text-lg">
+  <span class="gd">✦</span> عراقة وأصالة منذ أجيال <span class="gd">✦</span>
+  <div class="text-xs mt-1 opacity-70"><a href="#admin" class="underline">لوحة التاجر</a></div>
+</footer>
+
+<!-- شريط السلة العائم (للموبايل) -->
+<div id="fbar" class="hide"></div>
+
+<!-- السلة الجانبية -->
+<div id="drawer" class="hide fixed inset-0 z-40" style="background:#0008">
+  <aside class="absolute left-0 top-0 bottom-0 w-full max-w-md bg-[#FAF6F0] p-4 overflow-y-auto" id="dr"></aside>
+</div>
+
+<!-- النافذة المنبثقة (إتمام الطلب / كشف التجهيز) -->
+<div id="modal" class="hide fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-3" style="background:#000a">
+  <div class="bg-[#FAF6F0] bd rounded-xl p-5 w-full max-w-lg my-6" id="md"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>
