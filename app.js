@@ -88,7 +88,7 @@ const DB = {
         sb.from('products').select('*').order('id', { ascending: true }),
         sb.from('settings').select('*').eq('id', 1).maybeSingle()
       ]);
-           P = prRes.data?.length
+      P = prRes.data?.length
         ? prRes.data.map(p => ({ ...p, e: p.e || '📦', u: p.u || 'كجم', oos: !!p.oos, deal: !!p.deal, sale: +p.sale || 0, price: +p.price }))
         : clone(P0);
       S = stRes.data?.config ? stRes.data.config : clone(S0);
@@ -97,7 +97,7 @@ const DB = {
     }
   },
   async loadOrders() {
-    const { data } = await sb.from('s').select('*').('no', { ascending: false });
+    const { data } = await sb.from('orders').select('*').order('no', { ascending: false });
     O = data || [];
   },
   async saveProducts(list) {
@@ -115,10 +115,17 @@ const DB = {
     if (error) { toast('خطأ في حفظ الإعدادات'); return false; }
     S = clone(cfg); return true;
   },
+  // يحاول الإدخال، ولو عمود غير موجود في الجدول يشيله ويعيد المحاولة تلقائيًا
   async createOrder(orderObj) {
-    const { error } = await sb.from('orders').insert([orderObj]);
-    if (error) throw error;
-    return orderObj;
+    const obj = { ...orderObj };
+    for (let i = 0; i < 10; i++) {
+      const { error } = await sb.from('orders').insert([obj]);
+      if (!error) return obj;
+      const m = /Could not find the '([^']+)' column/.exec(error.message || '');
+      if (m && m[1] in obj) { delete obj[m[1]]; continue; }
+      throw error;
+    }
+    throw new Error('تعذر حفظ الطلب');
   },
   async isAdmin() {
     const { data } = await sb.auth.getSession();
@@ -145,7 +152,7 @@ function toast(msg) {
   t.textContent = msg;
   t.style.opacity = '1';
   clearTimeout(t._tm);
-  t._tm = setTimeout(() => { t.style.opacity = '0'; }, 2600);
+  t._tm = setTimeout(() => { t.style.opacity = '0'; }, 4000);
 }
 
 const unitPrice = p => (p.deal && p.sale > 0) ? p.sale : p.price;
@@ -364,6 +371,7 @@ function openCheckout() {
     const area = fd.get('area');
     const fee = S.areas[area] || 0;
     const orderObj = {
+      // أعمدة الجدول القديم
       name: fd.get('name'),
       time: new Date().toISOString(),
       tel: fd.get('phone'),
@@ -371,6 +379,7 @@ function openCheckout() {
       pay: 'الدفع عند الاستلام',
       sub: sub,
       fee: fee,
+      // أعمدة الجدول الجديد
       customer_name: fd.get('name'),
       phone: fd.get('phone'),
       area,
@@ -383,9 +392,9 @@ function openCheckout() {
       status: 'جديد'
     };
     try {
-      const saved = await DB.createOrder(orderObj);
+      await DB.createOrder(orderObj);
       const lines = C.map(x => `• ${x.n} (${x.label}) × ${x.qty} = ${x.total} ج.م`).join('\n');
-      const waMsg = encodeURIComponent(`طلب جديد من ${S.name}\nالاسم: ${orderObj.customer_name}\nالموبايل: ${orderObj.phone}\nالعنوان: ${area} - ${orderObj.address}\n\nالأصناف:\n${lines}\n\nالإجمالي شامل التوصيل: ${orderObj.total} ج.م`);
+      const waMsg = encodeURIComponent(`طلب جديد من ${S.name}\nالاسم: ${orderObj.customer_name}\nالموبايل: ${orderObj.phone}\nالعنوان: ${area} - ${orderObj.address}\n${orderObj.note ? 'ملاحظات: ' + orderObj.note + '\n' : ''}\nالأصناف:\n${lines}\n\nالإجمالي شامل التوصيل: ${orderObj.total} ج.م`);
       C = [];
       saveCart();
       $('#md').innerHTML = `
@@ -458,10 +467,10 @@ async function renderAdmin() {
       : `<div class="space-y-3">${O.map(o => `
           <div class="bg-white bd rounded-xl p-4">
             <div class="flex flex-wrap justify-between gap-2 border-b pb-2 mb-2">
-              <div><b>طلب #${o.no}</b> — ${esc(o.customer_name)} (<a href="tel:${esc(o.phone)}" class="underline">${esc(o.phone)}</a>)</div>
+              <div><b>طلب #${o.no}</b> — ${esc(o.customer_name || o.name || '')} (<a href="tel:${esc(o.phone || o.tel || '')}" class="underline">${esc(o.phone || o.tel || '')}</a>)</div>
               <div class="font-bold text-[#1B4332]">${pn(o.total)} ج.م (${esc(o.status || 'جديد')})</div>
             </div>
-            <div class="text-sm text-stone-600 mb-2">📍 ${esc(o.area)} — ${esc(o.address)} ${o.note ? `| 📝 ${esc(o.note)}` : ''}</div>
+            <div class="text-sm text-stone-600 mb-2">📍 ${esc(o.area || '')} — ${esc(o.address || o.addr || '')} ${o.note ? `| 📝 ${esc(o.note)}` : ''}</div>
             <div class="text-sm bg-stone-50 p-2 rounded space-y-1">
               ${(o.items || []).map(i => `<div>• ${esc(i.n)} (${esc(i.label)}) × ${pn(i.qty)} = <b>${pn(i.total)} ج.م</b></div>`).join('')}
             </div>
