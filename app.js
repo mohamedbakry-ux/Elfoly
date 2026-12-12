@@ -364,6 +364,8 @@ function openCheckout() {
     const area = fd.get('area');
     const fee = S.areas[area] || 0;
     const orderObj = {
+      name: fd.get('name'),
+      time: new Date().toISOString(),
       customer_name: fd.get('name'),
       phone: fd.get('phone'),
       area,
