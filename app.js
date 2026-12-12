@@ -97,7 +97,7 @@ const DB = {
     }
   },
   async loadOrders() {
-    const { data } = await sb.from('orders').select('*').order('no', { ascending: false });
+    const { data } = await sb.from('s').select('*').('no', { ascending: false });
     O = data || [];
   },
   async saveProducts(list) {
@@ -366,6 +366,11 @@ function openCheckout() {
     const orderObj = {
       name: fd.get('name'),
       time: new Date().toISOString(),
+      tel: fd.get('phone'),
+      addr: fd.get('addr'),
+      pay: 'الدفع عند الاستلام',
+      sub: sub,
+      fee: fee,
       customer_name: fd.get('name'),
       phone: fd.get('phone'),
       area,
