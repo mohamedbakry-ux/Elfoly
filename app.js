@@ -3,7 +3,7 @@
    ========================================================= */
 
 const SUPABASE_URL = 'https://irzixqaadyobsuzovxsh.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_KE6bjvN9YerrSd9nOWHvuw_ltS71d6W';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlyeml4cWFhZHlvYnN1em92eHNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODM3ODgsImV4cCI6MjExMjY1OTc4OH0.SBV4P5uTSVUqg4gaXWvKlCVSbo5Wx4AnN3VtD8P-V0s';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 /* ---------- أدوات مساعدة ---------- */
