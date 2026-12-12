@@ -4,7 +4,7 @@
 
 const SUPABASE_URL = 'https://irzixqaadyobsuzvoxsh.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlyeml4cWFhZHlvYnN1em92eHNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODM3ODgsImV4cCI6MjExMjY1OTc4OH0.SBV4P5uTSVUqg4gaXWvKlCVSbo5Wx4AnN3VtD8P-V0s';
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 /* ---------- أدوات مساعدة ---------- */
 const $ = s => document.querySelector(s);
@@ -88,7 +88,9 @@ const DB = {
         sb.from('products').select('*').order('id', { ascending: true }),
         sb.from('settings').select('*').eq('id', 1).maybeSingle()
       ]);
-      P = prRes.data?.length ? prRes.data : clone(P0);
+           P = prRes.data?.length
+        ? prRes.data.map(p => ({ ...p, e: p.e || '📦', u: p.u || 'كجم', oos: !!p.oos, deal: !!p.deal, sale: +p.sale || 0, price: +p.price }))
+        : clone(P0);
       S = stRes.data?.config ? stRes.data.config : clone(S0);
     } catch (err) {
       P = clone(P0); S = clone(S0);
@@ -563,6 +565,7 @@ window.addEventListener('hashchange', route);
 
 /* ---------- تشغيل التطبيق ---------- */
 (async function init() {
-  await DB.loadAll();
+  route();
+  await Promise.race([DB.loadAll(), new Promise(r => setTimeout(r, 6000))]);
   route();
 })();
